@@ -1,0 +1,112 @@
+{
+  "name": "folium",
+  "productName": "Folium",
+  "version": "1.0.0",
+  "description": "Converte PDF em EPUB (uma página do PDF = uma página do EPUB) e envia para o Kindle via USB ou e-mail.",
+  "main": "main.js",
+  "desktopName": "folium.desktop",
+  "author": {
+    "name": "Folium"
+  },
+  "license": "MIT",
+  "homepage": "http://localhost/folium",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
+  },
+  "dependencies": {
+    "jszip": "3.10.1",
+    "nodemailer": "10.6.0",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "electron": "45.3.4",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "com.folium.app",
+    "icon": "build/icon.png",
+    "productName": "Folium",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "renderer/**/*",
+      "build/icon.png",
+      "!**/*.map",
+      "!node_modules/pdfjs-dist/legacy/**",
+      "!node_modules/pdfjs-dist/web/**",
+      "!node_modules/pdfjs-dist/types/**"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office",
+      "maintainer": "Folium <noreply@folium.local>",
+      "executableName": "folium",
+      "icon": "build/icons",
+      "syncDesktopName": true,
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "folium"
+        }
+      }
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": true,
+      "artifactName": "Folium-Windows-Setup.exe"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "identity": "-"
+    },
+    "deb": {
+      "fpm": [
+        "--replaces=leia-se",
+        "--conflicts=leia-se"
+      ],
+      "artifactName": "Folium-Linux.deb"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "jeffdevcoder",
+      "repo": "folium",
+      "releaseType": "release"
+    },
+    "appImage": {
+      "artifactName": "Folium-Linux.AppImage"
+    },
+    "dmg": {
+      "artifactName": "Folium-macOS-${arch}.dmg"
+    }
+  }
+}

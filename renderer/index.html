@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' app: blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' app: blob: data:; font-src 'self' data:" />
+  <title>Folium</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brand"><img class="mark" src="../build/icon.png" alt="" />Folium</div>
+    <div class="winctl">
+      <button data-win="minimize" title="Minimizar" aria-label="Minimizar"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button data-win="maximize" title="Maximizar" aria-label="Maximizar"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7"/></svg></button>
+      <button data-win="close" class="close" title="Fechar" aria-label="Fechar"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="side">
+      <button class="nav-item active" data-view="convert">
+        <svg viewBox="0 0 24 24"><path d="M4 7h11M4 7l3-3M4 7l3 3M20 17H9m11 0l-3-3m3 3l-3 3"/></svg>
+        <span>Converter</span>
+      </button>
+      <button class="nav-item" data-view="send">
+        <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z M11.5 13.5L20 4"/></svg>
+        <span>Envio para o Kindle</span>
+      </button>
+      <button class="nav-item" data-view="library">
+        <svg viewBox="0 0 24 24"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 5.2l3.8-1 3.7 15.5-3.8 1z"/></svg>
+        <span>Arquivos convertidos</span>
+        <em class="badge" id="lib-count" hidden>0</em>
+      </button>
+    </nav>
+
+    <main>
+      <!-- ================= CONVERTER ================= -->
+      <section class="view active" id="view-convert" data-state="empty">
+        <header class="view-head reveal">
+          <h1>Converter</h1>
+          <p>PDF para EPUB, pronto para ler no Kindle.</p>
+        </header>
+
+        <div class="panel state-empty reveal">
+          <button class="drop" id="drop">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+            <strong>Solte um PDF aqui</strong>
+            <span>ou clique para escolher</span>
+          </button>
+        </div>
+
+        <div class="panel state-ready">
+          <div class="file-card">
+            <div class="cover-col">
+              <div class="cover-wrap" id="cover-wrap">
+                <canvas id="preview" class="thumb"></canvas>
+                <button class="cover-edit" id="btn-cover" title="Editar capa" aria-label="Editar capa">
+                  <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.83 2.83 0 00-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+                </button>
+              </div>
+              <button class="link-btn" id="btn-cover-reset" hidden>Usar capa original</button>
+              <input type="file" id="cover-file" accept="image/png,image/jpeg,image/webp" hidden />
+            </div>
+            <div class="file-info">
+              <label class="field">
+                <span>Título</span>
+                <input id="title" type="text" spellcheck="false" />
+              </label>
+              <div class="meta" id="file-meta"></div>
+              <label class="field small">
+                <span class="label-help">Formato <button type="button" class="help" data-help="help-mode" aria-label="Qual formato escolher?">?</button></span>
+                <select id="mode">
+                  <option value="reflow" selected>Texto ajustável · a letra pode ser aumentada</option>
+                  <option value="fixed">Página fiel ao PDF · sem margens</option>
+                </select>
+              </label>
+              <label class="field small">
+                <span>Qualidade das imagens</span>
+                <select id="quality">
+                  <option value="light">Leve · arquivo menor</option>
+                  <option value="normal" selected>Padrão · ideal para Kindle</option>
+                  <option value="high">Alta · telas grandes</option>
+                </select>
+              </label>
+              <div class="actions">
+                <button class="btn primary" id="btn-convert">Converter</button>
+                <button class="btn ghost" id="btn-reset">Escolher outro</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel state-progress">
+          <div class="progress-wrap">
+            <div class="progress-label"><span id="prog-text">Preparando…</span><span id="prog-pct">0%</span></div>
+            <div class="progress"><i id="prog-bar"></i></div>
+            <button class="btn ghost" id="btn-cancel">Cancelar</button>
+          </div>
+        </div>
+
+        <div class="panel state-done">
+          <div class="done">
+            <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+            <h2 id="done-title"></h2>
+            <p id="done-meta"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ENVIAR ================= -->
+      <section class="view" id="view-send">
+        <header class="view-head reveal">
+          <h1>Envio para o Kindle</h1>
+          <p>Pelo cabo USB ou por e-mail.</p>
+        </header>
+
+        <div class="field reveal">
+          <span>Arquivo</span>
+          <div class="book-picker" id="send-book">
+            <button type="button" class="bp-current" aria-haspopup="listbox" aria-expanded="false"></button>
+            <ul class="bp-list" role="listbox" hidden></ul>
+          </div>
+        </div>
+
+        <div class="cards">
+          <article class="card reveal" id="card-usb">
+            <div class="card-head">
+              <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 18.5h4"/></svg>
+              <h3>Kindle conectado ao PC</h3>
+            </div>
+            <div class="status" id="usb-status"><i class="dot"></i><span>Procurando Kindle…</span></div>
+            <select id="usb-device" hidden></select>
+            <p class="note" id="usb-note">Conecte o Kindle com um cabo USB. No PC de mesa, use uma porta USB da <strong>parte traseira</strong>.</p>
+            <button class="btn primary" id="btn-usb">Enviar para o Kindle</button>
+          </article>
+
+          <article class="card reveal" id="card-mail">
+            <div class="card-head">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>
+              <h3>E-mail · Send to Kindle</h3>
+            </div>
+            <div class="status" id="mail-status"><i class="dot"></i><span>Não configurado</span></div>
+            <div class="row">
+              <button class="btn primary" id="btn-mail">Enviar por e-mail</button>
+              <button class="btn ghost" id="btn-mail-cfg">Configurar</button>
+            </div>
+          </article>
+        </div>
+
+        <form class="mail-cfg" id="mail-form" autocomplete="off">
+          <div class="grid">
+            <label class="field"><span>E-mail do Kindle</span><input name="kindleEmail" type="email" placeholder="seunome@kindle.com" /></label>
+            <label class="field"><span>Provedor</span>
+              <select name="preset">
+                <option value="gmail">Gmail</option>
+                <option value="outlook">Outlook / Hotmail</option>
+                <option value="yahoo">Yahoo</option>
+                <option value="icloud">iCloud</option>
+                <option value="custom">Outro (SMTP)</option>
+              </select>
+            </label>
+            <label class="field"><span>Seu e-mail (usuário SMTP)</span><input name="smtpUser" type="email" placeholder="voce@gmail.com" /></label>
+            <label class="field"><span class="label-help">Senha de app <button type="button" class="help" data-help="help-app-pass" aria-label="O que é a senha de app?">?</button></span><input name="smtpPass" type="password" placeholder="••••••••" /></label>
+            <label class="field smtp-adv"><span>Servidor SMTP</span><input name="smtpHost" type="text" /></label>
+            <label class="field smtp-adv"><span>Porta</span><input name="smtpPort" type="number" /></label>
+            <label class="field smtp-adv check-field"><input name="smtpSecure" type="checkbox" /><span>Conexão SSL/TLS direta</span></label>
+          </div>
+          <p class="note">
+            Adicione o seu e-mail à lista de remetentes aprovados da Amazon
+            (<a href="#" data-ext="https://www.amazon.com.br/hz/mycd/myx#/home/settings/pdoc">Conteúdo e dispositivos → Preferências → Configurações de documentos pessoais</a>).
+            No Gmail, use uma <a href="#" data-ext="https://myaccount.google.com/apppasswords">senha de app</a>, não a sua senha normal.
+          </p>
+          <div class="actions">
+            <button class="btn primary" type="submit">Salvar</button>
+            <button class="btn ghost" type="button" id="btn-mail-test">Testar conexão</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ================= ARQUIVOS CONVERTIDOS ================= -->
+      <section class="view" id="view-library">
+        <header class="view-head reveal">
+          <h1>Arquivos convertidos</h1>
+          <p id="lib-sub">Tudo fica salvo neste computador.</p>
+        </header>
+        <div class="empty reveal" id="lib-empty" hidden>
+          <p>Nenhum arquivo convertido ainda.</p>
+          <button class="btn ghost" data-goto="convert">Converter um PDF</button>
+        </div>
+        <ul class="library" id="library"></ul>
+      </section>
+    </main>
+  </div>
+
+  <!-- Textos de ajuda (bolinhas "?") -->
+  <template id="help-app-pass">
+    <strong>O que é a senha de app?</strong>
+    <p>É uma senha separada que o seu e-mail gera só para o Folium poder enviar arquivos. <b>Não é a senha normal</b> da sua conta e pode ser apagada quando você quiser.</p>
+    <p><b>No Gmail:</b></p>
+    <ol>
+      <li>Ative a <b>verificação em duas etapas</b> na conta Google.</li>
+      <li>Abra <a href="#" data-ext="https://myaccount.google.com/apppasswords">myaccount.google.com/apppasswords</a>.</li>
+      <li>Dê o nome “Folium” e clique em <b>Criar</b>.</li>
+      <li>Copie o código de 16 letras e cole aqui.</li>
+    </ol>
+    <p class="muted">Yahoo e iCloud funcionam do mesmo jeito. No Outlook/Hotmail, o envio por senha pode estar bloqueado pela Microsoft.</p>
+  </template>
+  <template id="help-mode">
+    <strong>Qual formato escolher?</strong>
+    <p><b>Texto ajustável</b> (recomendado): o texto do PDF vira texto de verdade. No Kindle você pode <b>aumentar a letra</b>, trocar a fonte e o texto se ajusta à tela. Páginas com figuras, tabelas ou sem texto entram como imagem, para não perder nada.</p>
+    <p><b>Página fiel ao PDF</b>: cada página vira uma imagem idêntica ao original, sem as margens brancas. Bom para quadrinhos, revistas e livros com muitas figuras. A letra não pode ser aumentada.</p>
+    <p class="muted">PDFs escaneados (sem texto selecionável) sempre usam a Página fiel.</p>
+  </template>
+  <div class="popover" id="popover" role="tooltip" hidden></div>
+
+  <!-- Editor de capa -->
+  <div class="overlay" id="cover-editor" hidden>
+    <div class="crop-box">
+      <h2>Editar capa</h2>
+      <p>Arraste para posicionar e use a barra ou a roda do mouse para o zoom.</p>
+      <div class="crop-stage"><canvas id="crop-canvas"></canvas></div>
+      <div class="crop-zoom">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg>
+        <input type="range" id="crop-zoom" min="1" max="5" step="0.01" value="1" />
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg>
+      </div>
+      <p class="crop-res" id="crop-res"></p>
+      <p class="crop-fmt">Formato de capa do Kindle · 1600 × 2560 px</p>
+      <div class="actions center">
+        <button class="btn primary" id="crop-apply">Aplicar capa</button>
+        <button class="btn ghost" id="crop-cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <!-- Fluxo de envio via USB -->
+  <div class="overlay" id="usb-flow" hidden>
+    <div class="flow-box" data-step="wait">
+      <div class="flow-step step-wait">
+        <div class="kindle-anim">
+          <svg viewBox="0 0 64 64"><rect x="18" y="6" width="28" height="44" rx="4"/><rect x="22" y="11" width="20" height="30" rx="1"/><path d="M32 50v6m-3 0h6"/></svg>
+          <i></i><i></i>
+        </div>
+        <h2>Conecte seu Kindle</h2>
+        <p>Ligue o Kindle ao computador com um <strong>cabo USB de dados</strong>.</p>
+        <div class="tip">
+          <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="1.5"/><path d="M9 6h6M9 9h6"/><circle cx="12" cy="16.5" r="1.3"/></svg>
+          <span>Em <strong>PC de mesa</strong>, conecte numa porta USB da <strong>parte traseira</strong> do gabinete. As portas da frente costumam falhar.</span>
+        </div>
+        <div class="status" id="flow-status"><i class="dot"></i><span>Aguardando o Kindle…</span></div>
+        <div class="actions center"><button class="btn ghost" data-flow="cancel">Cancelar</button></div>
+      </div>
+      <div class="flow-step step-sending">
+        <div class="spinner"></div>
+        <h2>Enviando para o Kindle…</h2>
+        <p id="flow-sending-text"></p>
+      </div>
+      <div class="flow-step step-done">
+        <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2>Pronto!</h2>
+        <p id="flow-done-text"></p>
+        <div class="actions center">
+          <button class="btn primary" data-flow="eject">Ejetar Kindle</button>
+          <button class="btn ghost" data-flow="close">Fechar</button>
+        </div>
+      </div>
+      <div class="flow-step step-error">
+        <h2>Não foi possível enviar</h2>
+        <p id="flow-error-text"></p>
+        <div class="actions center">
+          <button class="btn primary" data-flow="retry">Tentar de novo</button>
+          <button class="btn ghost" data-flow="close">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm" id="confirm" hidden>
+    <div class="confirm-box">
+      <p id="confirm-text"></p>
+      <div class="actions center">
+        <button class="btn danger" id="confirm-yes">Remover</button>
+        <button class="btn ghost" id="confirm-no">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
