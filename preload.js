@@ -43,5 +43,9 @@ contextBridge.exposeInMainWorld('api', {
     test: () => call('mail:test'),
     send: (bookId) => call('mail:send', bookId),
   },
+  update: {
+    check: () => call('update:check'),
+    download: (url) => call('update:download', url),
+  },
   openExternal: (url) => call('open:external', url),
 });

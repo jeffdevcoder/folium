@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, protocol, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, protocol, Menu, nativeImage, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
@@ -80,6 +80,56 @@ function createWindow() {
     if (/^https?:/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
+}
+
+// ---------- Atualizações (Releases do GitHub) ----------
+const REPO = 'jeffdevcoder/folium';
+
+// Compara versões "1.2.10" x "1.3.0" (ignora "v" inicial e sufixos como "-beta").
+function compareVersions(a, b) {
+  const pa = String(a).replace(/^v/i, '').split('-')[0].split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b).replace(/^v/i, '').split('-')[0].split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return d > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+// Escolhe o instalador certo para este sistema entre os arquivos da Release.
+function pickAsset(assets) {
+  const find = (re) => assets.find((a) => re.test(a.name));
+  if (process.platform === 'win32') return find(/\.exe$/i);
+  if (process.platform === 'darwin') return find(new RegExp(`${process.arch}\\.dmg$`, 'i')) || find(/\.dmg$/i);
+  if (process.env.APPIMAGE) return find(/\.AppImage$/i) || find(/\.deb$/i);
+  return find(/\.deb$/i) || find(/\.AppImage$/i);
+}
+
+async function checkForUpdate() {
+  let res;
+  try {
+    res = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Folium' },
+    });
+  } catch {
+    throw new Error('Sem conexão com a internet.');
+  }
+  if (res.status === 404) throw new Error('Nenhuma versão publicada ainda.');
+  if (res.status === 403 || res.status === 429) throw new Error('O GitHub limitou as consultas. Tente de novo em alguns minutos.');
+  if (!res.ok) throw new Error(`O GitHub respondeu com erro (${res.status}).`);
+  const rel = await res.json();
+  const current = app.getVersion();
+  const latest = String(rel.tag_name || '').replace(/^v/i, '');
+  const asset = pickAsset(Array.isArray(rel.assets) ? rel.assets : []);
+  return {
+    current,
+    latest,
+    hasUpdate: !!latest && compareVersions(latest, current) > 0,
+    pageUrl: rel.html_url,
+    downloadUrl: asset ? asset.browser_download_url : rel.html_url,
+    fileName: asset ? asset.name : null,
+    size: asset ? asset.size : null,
+  };
 }
 
 // ---------- Conversões em andamento ----------
@@ -221,6 +271,12 @@ function registerIpc() {
       title: b.title,
     });
     return true;
+  });
+
+  // Atualizações
+  ipcMain.handle('update:check', () => checkForUpdate());
+  ipcMain.handle('update:download', (_e, url) => {
+    if (/^https:\/\/github\.com\//.test(url)) shell.openExternal(url);
   });
 
   ipcMain.handle('open:external', (_e, url) => {

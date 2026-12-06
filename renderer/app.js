@@ -95,6 +95,40 @@ themeBtn.onclick = () => {
   setTimeout(() => root.classList.remove('theme-anim'), 400);
 };
 syncThemeBtn();
+// ---------- Atualizações ----------
+const updateBtn = $('#btn-update');
+updateBtn.onclick = async () => {
+  updateBtn.classList.add('loading');
+  try {
+    const u = await api.update.check();
+    if (!u.hasUpdate) return toast(`Você já está na versão mais recente (${u.current}).`, 'ok');
+    const box = $('#update-box');
+    const size = u.size ? ` · ${(u.size / 1048576).toFixed(0)} MB` : '';
+    $('#update-text').textContent = `A versão ${u.latest} está disponível. Você usa a ${u.current}.` +
+      (u.fileName ? ` Arquivo: ${u.fileName}${size}.` : '');
+    box.hidden = false;
+    const close = () => {
+      box.hidden = true;
+      box.onclick = null;
+    };
+    $('#update-get').onclick = () => {
+      api.update.download(u.downloadUrl);
+      toast('O download foi aberto no navegador. Depois, instale o arquivo baixado.', 'ok');
+      close();
+    };
+    $('#update-notes').onclick = (e) => {
+      e.preventDefault();
+      api.update.download(u.pageUrl);
+    };
+    $('#update-later').onclick = close;
+    box.onclick = (e) => e.target === box && close();
+  } catch (err) {
+    toast(`Não foi possível verificar: ${err.message}`, 'err');
+  } finally {
+    updateBtn.classList.remove('loading');
+  }
+};
+
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-ext]');
   if (a) {

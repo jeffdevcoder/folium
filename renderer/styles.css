@@ -142,6 +142,19 @@ a:hover { text-decoration-color: var(--fg); }
 .winctl button.close:hover { background: var(--close-bg); color: var(--close-fg); }
 .winctl svg { width: 12px; height: 12px; stroke-width: 1.2; }
 
+/* ---------- Botão de atualização ---------- */
+.winctl .update-btn {
+  width: auto; padding: 0 14px; gap: 7px; display: flex; align-items: center;
+  font-size: 12px;
+}
+.winctl .update-btn svg { width: 13px; height: 13px; stroke-width: 1.5; }
+.winctl .update-btn.loading svg { animation: spin 0.9s linear infinite; }
+.winctl .update-btn.loading { pointer-events: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.update-box h2 { margin: 0 0 8px; font-size: 18px; font-weight: 500; }
+.update-box .check svg { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+.update-notes { display: inline-block; margin-top: 14px; font-size: 12px; color: var(--muted); }
+
 /* ---------- Layout ---------- */
 .shell { display: flex; height: calc(100% - 38px); }
 .side {
