@@ -78,6 +78,23 @@ async function withLoading(btn, fn) {
 
 // ---------- Janela ----------
 $$('[data-win]').forEach((b) => (b.onclick = () => api.win[b.dataset.win]()));
+
+// ---------- Tema (claro / escuro) ----------
+const themeBtn = $('#theme-toggle');
+const syncThemeBtn = () => {
+  const light = document.documentElement.dataset.theme === 'light';
+  themeBtn.title = light ? 'Modo noturno' : 'Modo claro';
+};
+themeBtn.onclick = () => {
+  const root = document.documentElement;
+  const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+  root.classList.add('theme-anim');
+  root.dataset.theme = next;
+  try { localStorage.setItem('folium-theme', next); } catch {}
+  syncThemeBtn();
+  setTimeout(() => root.classList.remove('theme-anim'), 400);
+};
+syncThemeBtn();
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-ext]');
   if (a) {
