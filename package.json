@@ -1,7 +1,7 @@
 {
   "name": "folium",
   "productName": "Folium",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Converte PDF em EPUB (uma página do PDF = uma página do EPUB) e envia para o Kindle via USB ou e-mail.",
   "main": "main.js",
   "desktopName": "folium.desktop",

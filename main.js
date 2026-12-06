@@ -308,7 +308,7 @@ app.whenReady().then(() => {
   registerIpc();
   createWindow();
   // gancho opcional só para testes automatizados em desenvolvimento
-  if (!app.isPackaged && process.env.ROK_DEV_HOOK) require(process.env.ROK_DEV_HOOK)(win, app);
+  if (!app.isPackaged && process.env.FOLIUM_DEV_HOOK) require(process.env.FOLIUM_DEV_HOOK)(win, app);
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

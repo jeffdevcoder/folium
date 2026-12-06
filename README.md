@@ -2,6 +2,8 @@
 
 App desktop minimalista que converte **PDF em EPUB** e envia o livro para o Kindle **pelo cabo USB** ou **por e-mail (Send to Kindle)**. Não tem login e não depende de nenhum programa externo: depois de instalado, converte, detecta o Kindle e envia com a capa.
 
+**Versão atual: 1.3.0**
+
 Documentação técnica completa: [Folium — Documentação técnica](https://claude.ai/artifact/ApKwv3KBpx2YG4kRJCQSWh).
 
 ## Download
@@ -20,6 +22,11 @@ Todas as versões ficam em [Releases](https://github.com/jeffdevcoder/folium/rel
 
 - **Windows:** na tela "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**.
 - **macOS:** clique com o botão direito no Folium em Aplicativos → **Abrir** → **Abrir**. Se aparecer "está danificado", rode no Terminal `xattr -cr /Applications/Folium.app`.
+
+## Novidades da 1.3.0
+
+- **Verificar se há atualização:** botão no topo da janela que consulta a última versão publicada nas Releases do GitHub. Se houver uma versão nova, mostra qual é e oferece o instalador certo para o seu sistema; se não houver, avisa que o app já está atualizado.
+- **Nova logo:** ícone novo (livro com folha) no app, na barra de tarefas, no menu de aplicativos e nos instaladores.
 
 ## Instalar no Ubuntu
 
@@ -40,7 +47,15 @@ sudo apt install ./Folium-Linux.deb
 | **Envio para o Kindle** | Escolha o livro num seletor que mostra **capa, título, páginas, tamanho e formato**. **USB:** se o Kindle estiver conectado, envia na hora; se não estiver, pede para conectar (no PC de mesa, numa porta traseira) e envia sozinho quando ele aparece. **E-mail:** envia o EPUB para o endereço `@kindle.com`. |
 | **Arquivos convertidos** | Biblioteca local com a capa de cada livro. Permite enviar, salvar uma cópia do EPUB, abrir a pasta e remover. |
 
-Todas as telas abrem com uma animação suave, e as bolinhas **?** explicam a senha de app e os formatos de conversão.
+Todas as telas abrem com uma animação suave, e as bolinhas **?** explicam a senha de app e os formatos de conversão. No topo da janela ficam o botão **Verificar se há atualização** e a troca entre os modos claro e escuro.
+
+## Atualizações
+
+O botão **Verificar se há atualização** compara a versão instalada com a última Release do GitHub:
+
+- **Já atualizado:** aparece o aviso "Você já está na versão mais recente".
+- **Versão nova:** abre uma janela com a versão nova, o nome e o tamanho do arquivo. **Baixar** abre no navegador o download do instalador do seu sistema (`.exe` no Windows, `.dmg` do processador certo no macOS, `.deb` ou `.AppImage` no Linux, conforme o que você usa). **Ver novidades** abre a página da Release.
+- O app não se atualiza sozinho: depois de baixar, instale o arquivo por cima da versão atual. Os livros convertidos são mantidos.
 
 ## Formatos de conversão
 
@@ -96,11 +111,11 @@ npm run dist:mac     # dist/Folium-macOS-arm64.dmg e -x64.dmg; precisa ser gerad
 O GitHub Actions (`.github/workflows/release.yml`) gera os instaladores de Windows, Linux e macOS, cada um no seu sistema, e os publica numa Release. Para publicar, atualize `version` no `package.json` e envie uma tag:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.3.0
+git push origin v1.3.0
 ```
 
-Os links da seção Download sempre apontam para a versão mais recente.
+Os links da seção Download sempre apontam para a versão mais recente, e o botão **Verificar se há atualização** passa a oferecer a nova versão para quem tem uma anterior.
 
 O mesmo código roda em Linux, Windows e macOS. No Windows e no macOS, só são detectados Kindles que aparecem como unidade de disco (não MTP).
 
@@ -119,7 +134,7 @@ O mesmo código roda em Linux, Windows e macOS. No Windows e no macOS, só são 
 ## Estrutura
 
 ```
-main.js              processo principal: janela, IPC, protocolo app://, migração do Leia-se
+main.js              processo principal: janela, IPC, protocolo app://, verificação de atualização, migração do Leia-se
 preload.js           ponte segura entre a interface e o processo principal (window.api)
 lib/book.js          junta as páginas, emenda parágrafos entre páginas, gera EPUB + MOBI e o identificador
 lib/epub.js          EPUB 3 (texto ajustável ou layout fixo), sumário e lista de páginas
@@ -129,8 +144,8 @@ lib/kindle.js        detecção, montagem automática, envio, capa em system/thu
 lib/mailer.js        envio SMTP (Nodemailer)
 lib/store.js         biblioteca local, arquivos e configurações (senha criptografada)
 renderer/index.html  estrutura das telas, modais e textos de ajuda
-renderer/styles.css  tema preto, animações e componentes
-renderer/app.js      navegação, conversão, biblioteca, envio, seletor com capa, ajuda "?"
+renderer/styles.css  temas escuro e claro, animações e componentes
+renderer/app.js      navegação, conversão, biblioteca, envio, seletor com capa, ajuda "?", atualização
 renderer/pdfconvert.js  análise do PDF, margens, páginas em branco, imagens para e-ink, texto
 renderer/cover.js    editor de capa (1600 × 2560)
 build/               logo (folium_logo.png) e ícone gerado a partir dela (icon.png, icons/ em 8 tamanhos)
