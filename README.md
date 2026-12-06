@@ -133,7 +133,7 @@ renderer/styles.css  tema preto, animações e componentes
 renderer/app.js      navegação, conversão, biblioteca, envio, seletor com capa, ajuda "?"
 renderer/pdfconvert.js  análise do PDF, margens, páginas em branco, imagens para e-ink, texto
 renderer/cover.js    editor de capa (1600 × 2560)
-build/               ícone (icon.png, icons/ em 8 tamanhos, icon-original.png)
+build/               logo (folium_logo.png) e ícone gerado a partir dela (icon.png, icons/ em 8 tamanhos)
 dist/                pacotes gerados
 .github/workflows/    release.yml: gera e publica os instaladores
 ```
