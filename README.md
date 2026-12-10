@@ -55,6 +55,7 @@ O botão **Verificar se há atualização** compara a versão instalada com a ú
 
 - **Já atualizado:** aparece o aviso "Você já está na versão mais recente".
 - **Versão nova:** abre uma janela com a versão nova, o nome e o tamanho do arquivo. **Baixar** abre no navegador o download do instalador do seu sistema (`.exe` no Windows, `.dmg` do processador certo no macOS, `.deb` ou `.AppImage` no Linux, conforme o que você usa). **Ver novidades** abre a página da Release.
+- Sem internet, ou se o GitHub limitar as consultas, o app mostra o motivo e você pode tentar de novo depois.
 - O app não se atualiza sozinho: depois de baixar, instale o arquivo por cima da versão atual. Os livros convertidos são mantidos.
 
 ## Formatos de conversão
@@ -148,9 +149,10 @@ renderer/styles.css  temas escuro e claro, animações e componentes
 renderer/app.js      navegação, conversão, biblioteca, envio, seletor com capa, ajuda "?", atualização
 renderer/pdfconvert.js  análise do PDF, margens, páginas em branco, imagens para e-ink, texto
 renderer/cover.js    editor de capa (1600 × 2560)
+renderer/theme.js    aplica o tema salvo (claro ou escuro) antes da primeira pintura
 build/               logo (folium_logo.png) e ícone gerado a partir dela (icon.png, icons/ em 8 tamanhos)
 dist/                pacotes gerados
-.github/workflows/    release.yml: gera e publica os instaladores
+.github/workflows/   release.yml: gera e publica os instaladores
 ```
 
 ## Dados locais
@@ -160,6 +162,7 @@ Tudo fica na pasta de dados do app, sem conta nem servidor: `~/.config/Folium` n
 - `books/`: para cada livro, o EPUB, o MOBI e a miniatura da capa.
 - `library.json`: lista dos livros (título, formato, páginas, tamanho, data e identificador).
 - `settings.json`: configuração de e-mail; a senha de app é criptografada.
+- O tema escolhido (claro ou escuro) fica salvo na própria interface (`localStorage`); o padrão é o escuro.
 - No Windows, o desinstalador apaga essa pasta.
 
 ## Limitações conhecidas
